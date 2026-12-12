@@ -22,7 +22,8 @@ FROM base AS tests
 USER root
 RUN uv sync --frozen
 USER stock
-CMD ["python","-m","pytest","-q"]
+ENV RUFF_CACHE_DIR=/tmp/ruff-cache
+CMD ["python","-m","pytest","-q","-o","cache_dir=/tmp/pytest-cache"]
 
 FROM tests AS browser
 USER root
