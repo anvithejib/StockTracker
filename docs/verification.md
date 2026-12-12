@@ -30,4 +30,4 @@ These are local, single-client results on a small synthetic dataset. They do not
 
 ## Release boundary
 
-Docker Compose 2.39.4 validated the configuration including the checks profile. No container engine or WSL distribution was installed on the Windows host. Image builds, Linux worker operation and hosted GitHub Actions remain unverified. The repository includes a workflow for those checks. Run it on a controlled copy before any release.
+Docker Compose 2.39.4 validated the configuration including the checks profile. No container engine or WSL distribution was installed on the Windows host. The [hosted workflow](https://github.com/anvithejib/StockTracker/actions/workflows/verify.yml) checks the Linux images separately. It starts fresh PostgreSQL and Redis services, migrates and seeds the demo, trains a model, probes the API and verifies a queued refresh after a worker restart. Check the result for the exact commit before any release.

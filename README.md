@@ -52,7 +52,7 @@ The demonstration clock begins at **6 January 2025, 10:00 IST**. To advance all 
 - [Model card](docs/model-card.md) with [fold results and the untouched synthetic holdout](docs/metrics.json)
 - [Two-minute demonstration and interview notes](docs/demo.md)
 
-The native suite passed 32 Python tests, 2 frontend tests and browser flows at 360, 768 and 1440 pixels. The migration suite covers empty, base-only, partially triggered and fully triggered databases. Docker Compose configuration validated locally. Container execution and hosted CI still require verification.
+The native suite passed 32 Python tests, 2 frontend tests and browser flows at 360, 768 and 1440 pixels. The migration suite covers empty, base-only, partially triggered and fully triggered databases. Docker Compose configuration validated locally. [GitHub Actions](https://github.com/anvithejib/StockTracker/actions/workflows/verify.yml) reports the Docker build, worker recovery, test suite and Chromium results for each push.
 
 ## Project history
 

@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - run: python3 scripts/setup.py
@@ -15,6 +15,32 @@ jobs:
         run: |
           docker compose --env-file .env.synthetic --profile checks config --quiet
           docker compose --env-file .env.synthetic --profile checks build
+      - name: Start a fresh stack and recover queued work after a worker restart
+        shell: bash
+        run: |
+          compose() { docker compose --env-file .env.synthetic "$@"; }
+          compose up -d --wait --wait-timeout 90 db redis
+          compose run --rm api flask upgrade
+          compose run --rm api flask seed-demo
+          compose run --rm worker python -m ml.train --dataset synthetic --seed 42
+          compose up -d --wait worker
+          compose stop worker
+          compose up -d --wait --wait-timeout 100 api scheduler
+          curl --fail --silent --show-error http://127.0.0.1:5050/api/v1/health
+          curl --fail --silent --show-error http://127.0.0.1:5050/api/v1/ready
+          wait_for_refresh() {
+            for attempt in {1..45}; do
+              state=$(compose exec -T db psql -U stock -d stock_demo -Atqc "SELECT status FROM jobs WHERE kind='REFRESH' ORDER BY id LIMIT 1")
+              if [[ "$state" == "$1" ]]; then return 0; fi
+              sleep 1
+            done
+            echo "Expected refresh state $1, observed ${state:-missing}"
+            return 1
+          }
+          wait_for_refresh QUEUED
+          compose start worker
+          wait_for_refresh SUCCEEDED
+          compose stop
       - name: Lint, integration and contract tests
         run: |
           docker compose --env-file .env.synthetic run --rm test ruff check .

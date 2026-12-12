@@ -27,6 +27,8 @@ CMD ["python","-m","pytest","-q"]
 FROM tests AS browser
 USER root
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/browsers
+# Playwright's bundled Node needs libatomic before it can install browser dependencies.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*
 RUN python -m playwright install --with-deps chromium
 USER stock
 CMD ["python","-m","e2e.smoke"]

@@ -52,7 +52,7 @@ The last command verifies the dedicated local cluster path, creates randomly nam
 
 ## Docker Compose
 
-These commands target Docker Desktop or a Linux Docker engine with Compose v2. The configuration was validated using Compose 2.39.4 on Windows. Image builds and container runtime checks are pending. Do not share a project name, networks or volumes with other installations.
+These commands target Docker Desktop or a Linux Docker engine with Compose v2. The configuration was validated using Compose 2.39.4 on Windows. The [verification workflow](https://github.com/anvithejib/StockTracker/actions/workflows/verify.yml) builds all images, stops the worker, waits for a queued refresh, restarts the worker and checks that the refresh succeeds. Do not share a project name, networks or volumes with other installations.
 
 ```powershell
 if (-not (Test-Path .env.synthetic)) { python scripts/setup.py }
