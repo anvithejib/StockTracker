@@ -1,0 +1,3 @@
+<!doctype html><html lang="en"><title>{{page}}</title><h1>{{page}}</h1>
+{% if brokers %}<form method="post"><input type="hidden" name="csrf" value="{{csrf()}}"><input name="name" required><input type="password" name="password" required><select name="brokerage">{% for b in brokers %}<option value="{{b.brokerage_id}}">{{b.name}}</option>{% endfor %}</select><input type="number" name="balance" value="1000000"><button>Create account</button></form>{% endif %}
+{% for item in items %}<p>{{item}}</p>{% endfor %}</html>

@@ -1,0 +1,14 @@
+.env*
+.git
+.local
+artifacts
+*.log
+.venv
+**/__pycache__
+**/node_modules
+frontend/dist
+.pytest_cache
+.ruff_cache
+stocktracker-plan
+AGENTS.md
+docs/*.png

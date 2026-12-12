@@ -1,0 +1,16 @@
+{
+  "buy_stock": "406b72add4d7c51bf4c8f647461816ded39b2a5bd88798c2df8e4fa5a8520a88",
+  "sell_stock": "0d35b6810322588dc997ac11b2b9ff8172433694736f760454bf77d159468f5e",
+  "get_high_stocks": "de8b5f746a9ab0f727fdb072178bed614fa00e7ac2c1f55dc527c704e342c7b7",
+  "get_low_stocks": "0fcf639a7d4272dd81ba18b1522486c4137deb9a8b315900a976c010dac6d1d2",
+  "filter_stocks": "c9ea2ac6ace52f4b4a7cbf4b3a0845bc58ffcddc4a09d09acf71b1bca611c03f",
+  "get_user_portfolio": "8a61ab7f99fdec3eafa8d06c8da9bd32607ad2adacca25b848e978c0a1854bf4",
+  "get_portfolio_summary": "9e9029ffcd9a4edebac66341f623e644a8b3197ae7759638ef9afa7f1df051f3",
+  "get_moving_averages": "83ba9b3a3049d1723f8390f909133c028024fafea87cf2713a1ca67b12d688ab",
+  "update_balance_after_buy": "d857f06e9ac6d907d11d1b556b4a3a245d51de1135b12b89250b30980989a9a6",
+  "update_broker_user_count": "0bf1a7bf96c1122adeba3ec53c8d5235ada2ff38e05dc9b2a0d89949ca1991f4",
+  "prevent_overselling": "556f1153d82e8c44e043db260511755d958730a89da5f58118f80f016f95aad4",
+  "log_price_changes": "919fb8e7365506299e4cce2bc6e8def0d87bc94af57e04d01a8c0773f0347642",
+  "update_52week_high_low": "d8983a470a93f0f21cee9b600b509854bef78e5346e0a70eceb8e6af98c854a4",
+  "update_market_cap": "9606f043c71f7cf752e4a3f499d89743fc6580b2df13df4795497b56d991ddbe"
+}

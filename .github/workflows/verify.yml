@@ -1,0 +1,27 @@
+name: Verify StockTracker
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/setup.py
+      - name: Validate and build
+        run: |
+          docker compose --env-file .env.synthetic --profile checks config --quiet
+          docker compose --env-file .env.synthetic --profile checks build
+      - name: Lint, integration and contract tests
+        run: |
+          docker compose --env-file .env.synthetic run --rm test ruff check .
+          docker compose --env-file .env.synthetic run --rm test ruff format --check .
+          docker compose --env-file .env.synthetic run --rm test
+          docker compose --env-file .env.synthetic run --rm web-test
+      - name: Synthetic browser flows and ML
+        run: docker compose --env-file .env.synthetic run --rm e2e
+      - if: always()
+        run: docker compose --env-file .env.synthetic --profile checks down --volumes

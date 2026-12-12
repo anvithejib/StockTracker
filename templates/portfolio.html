@@ -1,445 +1,416 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Portfolio</title>
-  <style>
-    /* Dark mode styles */
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #121212;
-      color: #ffffff;
-      text-align: center;
-      padding: 20px;
-    }
-    h2, h3 {
-      color: #00ff00;
-    }
-    table {
-      width: 90%;
-      margin: 20px auto;
-      border-collapse: collapse;
-      background: #1e1e1e;
-      color: white;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    th, td {
-      padding: 12px;
-      text-align: center;
-      border: 1px solid #444;
-    }
-    th {
-      background: #222;
-    }
-    tbody tr:hover {
-      background: rgba(0, 255, 0, 0.2);
-    }
-    .profit {
-      color: #00ff00;
-      font-weight: bold;
-    }
-    .loss {
-      color: #ff4c4c;
-      font-weight: bold;
-    }
-    .btn {
-      padding: 10px 15px;
-      border: none;
-      cursor: pointer;
-      font-size: 14px;
-      border-radius: 5px;
-      transition: 0.3s;
-    }
-    .buy-more, .update-btn, .allocation-btn {
-      display: block;
-      margin: 10px auto;
-      padding: 12px 18px;
-      font-weight: bold;
-      text-decoration: none;
-      border-radius: 5px;
-      text-align: center;
-    }
-    .buy-more {
-      background-color: #00ff00;
-      color: black;
-    }
-    .buy-more:hover {
-      background-color: #00cc00;
-    }
-    .update-btn {
-      background-color: #007bff;
-      color: white;
-    }
-    .update-btn:hover {
-      background-color: #0056b3;
-    }
-    .allocation-btn {
-      background-color: #ff9900;
-      color: white;
-    }
-    .allocation-btn:hover {
-      background-color: #cc7700;
-    }
-    .sell-btn {
-      background-color: #ff4c4c;
-      color: white;
-      padding: 5px 10px;
-      border-radius: 3px;
-      border: none;
-      cursor: pointer;
-      font-size: 12px;
-      transition: background-color 0.3s;
-    }
-    .sell-btn:hover {
-      background-color: #cc0000;
-    }
-    /* Portfolio graph container */
-    #portfolio-chart {
-      position: relative;
-      height: 400px;
-      width: 90%;
-      margin: 20px auto;
-      background: #1e1e1e;
-      padding: 20px;
-      border-radius: 10px;
-    }
-    #portfolioChart {
-      width: 100% !important;
-      height: 100% !important;
-    }
-    /* Transaction History Section */
-    #transaction-history {
-      width: 90%;
-      margin: 20px auto;
-      display: none;
-    }
-    #transaction-history table {
-      width: 100%;
-      margin: 0 auto;
-    }
-    /* Flash messages styling */
-    #flash-messages {
-      position: fixed;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 80%;
-      max-width: 500px;
-      z-index: 1000;
-    }
-    .flash-message {
-      padding: 15px;
-      margin-bottom: 10px;
-      border-radius: 5px;
-      text-align: center;
-      font-weight: bold;
-      position: relative;
-      box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.2);
-    }
-    .flash-message.success {
-      background-color: #4CAF50;
-      color: white;
-    }
-    .flash-message.error {
-      background-color: #ff4c4c;
-      color: white;
-    }
-    .flash-message.warning {
-      background-color: #ff9900;
-      color: white;
-    }
-    .flash-message.info {
-      background-color: #007bff;
-      color: white;
-    }
-    .close-btn {
-      position: absolute;
-      right: 15px;
-      top: 5px;
-      font-size: 18px;
-      cursor: pointer;
-    }
-    .text-muted {
-      color: #6c757d;
-    }
-    .text-danger {
-      color: #dc3545;
-    }
-    .text-center {
-      text-align: center;
-    }
-    .py-4 {
-      padding-top: 1.5rem;
-      padding-bottom: 1.5rem;
-    }
-    .spinner-border {
-      display: inline-block;
-      width: 2rem;
-      height: 2rem;
-      vertical-align: text-bottom;
-      border: 0.25em solid currentColor;
-      border-right-color: transparent;
-      border-radius: 50%;
-      animation: spinner-border .75s linear infinite;
-    }
-    @keyframes spinner-border {
-      to { transform: rotate(360deg); }
-    }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{ request.url_root[:-1] }}">
+    <title>Portfolio Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Sell Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            margin: 10% auto;
+            padding: 1.5rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .close {
+            color: var(--text-secondary);
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .form-group input:read-only {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+            gap: 1rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e0314b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 56, 96, 0.3);
+        }
+
+        .sell-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sell-btn:hover {
+            background: #e0314b;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(255, 56, 96, 0.2);
+        }
+    </style>
 </head>
 <body>
-
-  <!-- Flash Messages Block -->
-  <div id="flash-messages">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="flash-message {{ category }}">
-            {{ message }}
-            <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+   <!-- Flash Messages -->
+   {% with messages = get_flashed_messages(with_categories=true) %}
+   {% if messages %}
+       <ul class="flashes">
+           {% for category, message in messages %}
+               <li class="{{ category }}">{{ message }}</li>
+           {% endfor %}
+       </ul>
+   {% endif %}
+{% endwith %}
+    <div class="container animate__animated animate__fadeIn">
+        <header>
+            <h1>📊 Portfolio Dashboard</h1>
+            <div class="balance-card">
+              <h3>Available Balance</h3>
+              <div class="amount">₹{{ current_user.balance }}</div>
+            </div>
+            <div class="action-buttons">
+              <button id="addFundsBtn" class="btn btn-primary">
+                  <i class="fas fa-plus-circle"></i> Add Funds
+              </button>
           </div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-  </div>
-
-  <h2>📊 My Portfolio</h2>
-  <p>💰 Balance: ₹ <strong>{{ current_user.balance }}</strong></p>
-
-  <!-- Total Portfolio Values -->
-  <h3>📈 Total Portfolio Summary</h3>
-  <p>💵 Total Investment: ₹ <strong>{{ total_investment }}</strong></p>
-  <p>📊 Current Value: ₹ <strong>{{ total_current_value }}</strong></p>
-  <p>📈 Total Profit/Loss: 
-    <strong class="{% if total_pnl >= 0 %}profit{% else %}loss{% endif %}">
-      ₹{{ total_pnl }} ({{ total_pnl_pct }}%)
-    </strong>
-  </p>
-
-  <!-- Portfolio Stocks Table -->
-  <table>
-    <thead>
-      <tr>
-        <th>Ticker</th>
-        <th>Name</th>
-        <th>Quantity</th>
-        <th>Avg Price</th>
-        <th>Current Price</th>
-        <th>Total Investment</th>
-        <th>Current Value</th>
-        <th>Profit/Loss</th>
-        <th>P/L %</th>
-        <th>Action</th> <!-- New column for sell button -->
-      </tr>
-    </thead>
-    <tbody>
-      {% for stock in stocks %}
-      <tr>
-        <td>{{ stock.stock_ticker }}</td>
-        <td>{{ stock.stock_name }}</td>
-        <td>{{ stock.quantity }}</td>
-        <td>₹{{ stock.avg_price }}</td>
-        <td>₹{{ stock.current_price }}</td>
-        <td>₹{{ stock.total_investment }}</td>
-        <td>₹{{ stock.current_value }}</td>
-        <td class="{% if stock.profit_loss and stock.profit_loss >= 0 %}profit{% else %}loss{% endif %}">
-          ₹{{ stock.profit_loss }}
-        </td>
-        <td class="{% if stock.profit_loss_pct and stock.profit_loss_pct >= 0 %}profit{% else %}loss{% endif %}">
-          {{ stock.profit_loss_pct }}%
-        </td>
-        <td>
-          <button class="sell-btn" onclick="sellStock('{{ stock.stock_ticker }}')">Sell</button>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-
-  <!-- Update Prices Button -->
-  <form action="{{ url_for('portfolio.update_prices') }}" method="post">
-    <button type="submit" class="update-btn">🔄 Update Stock Prices</button>
-  </form>
-
-  <!-- Buy More Stocks Button -->
-  <a href="{{ url_for('portfolio.buy_stocks') }}" class="buy-more">➕ Buy More Stocks</a>
-
-  <!-- Fetch Allocation Button -->
-  <button id="allocation-btn" class="allocation-btn">📊 Show Allocation ( > 50% )</button>
-  <!-- Portfolio Allocation Table -->
-  <div id="allocation-results"></div>
-
-  <!-- Historical Portfolio Graph -->
-  <h3>📉 Portfolio Value Over Time</h3>
-  <div id="portfolio-chart">
-    <!-- Chart will be inserted here by JavaScript -->
-  </div>
-
-  <!-- Transaction History Section -->
-  <h3>🔄 Transaction History</h3>
-  <button id="toggle-transactions" class="update-btn">📜 Show Transactions</button>
-  <div id="transaction-history">
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Ticker</th>
-          <th>Type</th>
-          <th>Quantity</th>
-          <th>Price</th>
-          <th>Amount</th>
-          <th>Realized P&L</th>
-          <th>Unrealized P&L</th>
-        </tr>
-      </thead>
-      <tbody id="transaction-table-body">
-        <tr><td colspan="8">Loading...</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Logout Button -->
-  <form action="{{ url_for('auth.logout') }}" method="post" style="display: inline; margin-top: 20px;">
-    <button type="submit" class="btn" style="background-color: #ff4c4c; color: white;">Logout</button>
-  </form>
-
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
-  <script>
-    // Global chart reference
-    let portfolioChart;
-
-    // Enhanced chart loader
-    function loadPortfolioChart() {
-        const container = document.getElementById('portfolio-chart');
-        container.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>';
-
-        fetch("{{ url_for('portfolio.get_historical_portfolio_value') }}")
-            .then(response => {
-                if (!response.ok) throw new Error(`HTTP error! ${response.status}`);
-                return response.json();
-            })
-            .then(data => {
-                container.innerHTML = '<canvas id="portfolioChart"></canvas>';
-                
-                if (portfolioChart) portfolioChart.destroy();
-
-                const ctx = document.getElementById('portfolioChart').getContext('2d');
-                portfolioChart = new Chart(ctx, {
-                    type: "line",
-                    data: {
-                        labels: data.history.map(entry => entry.date),
-                        datasets: [{
-                            label: "Portfolio Value (₹)",
-                            data: data.history.map(entry => entry.portfolio_value),
-                            borderColor: "#00ff00",
-                            backgroundColor: "rgba(0, 255, 0, 0.1)",
-                            borderWidth: 2,
-                            tension: 0.1
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            x: { 
-                                type: 'time', 
-                                time: { parser: 'yyyy-MM-dd', tooltipFormat: 'MMM d, yyyy' }
-                            },
-                            y: {
-                                ticks: { 
-                                    callback: value => '₹' + Number(value).toLocaleString('en-IN')
-                                }
-                            }
-                        }
-                    }
-                });
-            })
-            .catch(error => {
-                console.error("Chart error:", error);
-                container.innerHTML = `<p class="text-danger">Error loading chart: ${error.message}</p>`;
-            });
-    }
-
-    // Enhanced transaction loader
-    function loadTransactions() {
-        const tbody = document.getElementById('transaction-table-body');
-        tbody.innerHTML = '<tr><td colspan="8"><div class="spinner-border text-primary"></div></td></tr>';
-
-        fetch("{{ url_for('portfolio.get_transaction_history') }}")
-            .then(response => {
-                if (!response.ok) throw new Error(`HTTP error! ${response.status}`);
-                return response.json();
-            })
-            .then(data => {
-                tbody.innerHTML = data.map(tx => `
-                    <tr>
-                        <td>${tx.date}</td>
-                        <td>${tx.stock_ticker}</td>
-                        <td>${tx.type}</td>
-                        <td>${tx.quantity}</td>
-                        <td>₹${tx.price?.toFixed(2) || '0.00'}</td>
-                        <td>₹${tx.transaction_amount?.toFixed(2) || '0.00'}</td>
-                        <td class="${tx.realized_pnl >= 0 ? 'profit' : 'loss'}">
-                            ₹${tx.realized_pnl?.toFixed(2) || '0.00'}
-                        </td>
-                        <td class="${tx.unrealized_pnl >= 0 ? 'profit' : 'loss'}">
-                            ₹${tx.unrealized_pnl?.toFixed(2) || '0.00'}
-                        </td>
-                    </tr>
-                `).join('') || '<tr><td colspan="8">No transactions found</td></tr>';
-            })
-            .catch(error => {
-                console.error("Transaction error:", error);
-                tbody.innerHTML = `<tr><td colspan="8" class="text-danger">Error: ${error.message}</td></tr>`;
-            });
-    }
-
-    // Initial load
-    document.addEventListener('DOMContentLoaded', () => {
-        loadPortfolioChart();
-        document.getElementById('toggle-transactions').addEventListener('click', () => {
-            const historyDiv = document.getElementById('transaction-history');
-            historyDiv.style.display = historyDiv.style.display === 'none' ? 'block' : 'none';
-            if (historyDiv.style.display === 'block') loadTransactions();
-        });
-    });
-
-    // Sell handler with visual feedback
-    function sellStock(ticker) {
-        const quantity = prompt(`How many ${ticker} shares to sell?`);
-        if (quantity > 0) {
-            const btn = document.querySelector(`button.sell-btn[onclick*="${ticker}"]`);
-            btn.disabled = true;
-            btn.innerHTML = '<div class="spinner-border spinner-border-sm"></div>';
-
-            fetch("{{ url_for('portfolio.sell_stock') }}", {
-                method: 'POST',
-                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                body: new URLSearchParams({ ticker, quantity })
-            }).finally(() => {
-                btn.disabled = false;
-                btn.textContent = 'Sell';
-            }).then(response => {
-                if (response.redirected) {
-                    window.location.href = response.url;
-                }
+            <div class="header">
+              <form action="{{ url_for('auth.logout') }}" method="POST">
+                  <button type="submit" class="logout-btn">Logout</button>
+              </form>
+          </div>
+          </header>
+          
+          <div class="summary-grid">
+            <div class="summary-card">
+              <h3>Total Investment</h3>
+              <div class="value">₹{{ total_investment }}</div>
+            </div>
+            
+            <div class="summary-card">
+              <h3>Current Value</h3>
+              <div class="value">₹{{ total_current_value }}</div>
+            </div>
+            
+            <div class="summary-card">
+              <h3>Total Profit/Loss</h3>
+              <div class="value {% if total_pnl >= 0 %}profit{% else %}loss{% endif %}">
+                ₹{{ total_pnl }} ({{ total_pnl_pct }}%)
+              </div>
+            </div>
+          </div>
+          
+          <div class="action-buttons">
+            <form action="{{ url_for('portfolio.update_prices') }}" method="post">
+              <button type="submit" class="btn btn-secondary">
+                <span>🔄</span> Update Prices
+              </button>
+            </form>
+            
+            <a href="{{ url_for('portfolio.buy_stocks') }}" class="btn btn-primary2" style="text-decoration: none">
+              <span>➕</span> Buy Stocks
+            </a>
+            
+            <button id="allocation-btn" class="btn btn-warning">
+              <span>📊</span> Show Allocation
+            </button>
+          </div>
+          
+          <div class="portfolio-table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Name</th>
+                  <th>Quantity</th>
+                  <th>Avg Price</th>
+                  <th>Current Price</th>
+                  <th>Investment</th>
+                  <th>Current Value</th>
+                  <th>P/L</th>
+                  <th>P/L %</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for stock in stocks %}
+                <tr>
+                  <td>{{ stock.stock_ticker }}</td>
+                  <td>{{ stock.stock_name }}</td>
+                  <td>{{ stock.quantity }}</td>
+                  <td>₹{{ stock.avg_price }}</td>
+                  <td>₹{{ stock.current_price }}</td>
+                  <td>₹{{ stock.total_investment }}</td>
+                  <td>₹{{ stock.current_value }}</td>
+                  <td class="{% if stock.profit_loss >= 0 %}profit{% else %}loss{% endif %}">
+                    ₹{{ stock.profit_loss }}
+                  </td>
+                  <td class="{% if stock.profit_loss_pct >= 0 %}profit{% else %}loss{% endif %}">
+                    {{ stock.profit_loss_pct }}%
+                  </td>
+                  <td>
+                    <button class="sell-btn" onclick="openSellModal('{{ stock.stock_ticker }}', '{{ stock.stock_name }}', '{{ stock.quantity }}', '{{ stock.current_price }}')">Sell</button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Sell Stock Modal -->
+          <div id="sellModal" class="modal">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2>Sell Stock</h2>
+                <span class="close" onclick="closeSellModal()">&times;</span>
+              </div>
+              <form id="sellForm">
+                <div class="form-group">
+                  <label for="sellTicker">Ticker</label>
+                  <input type="text" id="sellTicker" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="sellName">Stock Name</label>
+                  <input type="text" id="sellName" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="sellPrice">Current Price (₹)</label>
+                  <input type="number" id="sellPrice" readonly>
+                </div>
+                <div class="form-group">
+                  <label for="sellQuantity">Quantity (Available: <span id="availableQuantity"></span>)</label>
+                  <input type="number" id="sellQuantity" min="1" required>
+                </div>
+                <div class="form-group">
+                  <label for="sellTotal">Total Amount (₹)</label>
+                  <input type="number" id="sellTotal" readonly>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" onclick="closeSellModal()">Cancel</button>
+                  <button type="button" class="btn btn-danger" onclick="submitSell()">Sell</button>
+                </div>
+              </form>  
+            </div>
+          </div>
+          
+          <div id="allocation-container" class="allocation-container">
+            <div class="allocation-header">
+              <div class="allocation-title">Portfolio Allocation</div>
+            </div>
+            <div id="allocation-results"></div>
+          </div>
+          
+          <div class="chart-container">
+            <div class="chart-header">
+                <h3 class="chart-title">Portfolio Value Over Time</h3>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="portfolioGraph"></canvas>
+            </div>
+        </div>
+          
+          <div class="transaction-history">
+            <div class="transaction-header" id="toggle-transactions">
+              <div class="transaction-title">Transaction History</div>
+              <div>▼</div>
+            </div>
+            <div id="transaction-history">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Ticker</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Amount</th>
+                    <th>Realized P&L</th>
+                    <th>Unrealized P&L</th>
+                  </tr>
+                </thead>
+                <tbody id="transaction-table-body">
+                  <tr><td colspan="8">Click to load transactions</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
+    <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
+    <script>
+        // Sell Stock Modal Functions
+        function openSellModal(ticker, name, quantity, price) {
+            document.getElementById('sellTicker').value = ticker;
+            document.getElementById('sellName').value = name;
+            document.getElementById('sellPrice').value = price;
+            document.getElementById('availableQuantity').textContent = quantity;
+            document.getElementById('sellQuantity').max = quantity;
+            document.getElementById('sellQuantity').value = 1;
+            document.getElementById('sellTotal').value = price;
+            
+            document.getElementById('sellModal').style.display = 'block';
+            
+            // Calculate total when quantity changes
+            document.getElementById('sellQuantity').addEventListener('input', function() {
+                const quantity = parseFloat(this.value) || 0;
+                const price = parseFloat(document.getElementById('sellPrice').value) || 0;
+                document.getElementById('sellTotal').value = (quantity * price).toFixed(2);
             });
         }
-    }
-</script>
+        
+        function closeSellModal() {
+            document.getElementById('sellModal').style.display = 'none';
+        }
+        
+        function submitSell() {
+            const ticker = document.getElementById('sellTicker').value;
+            const quantity = parseFloat(document.getElementById('sellQuantity').value);
+            const price = parseFloat(document.getElementById('sellPrice').value);
+            const maxQuantity = parseFloat(document.getElementById('availableQuantity').textContent);
+            
+            if (quantity <= 0) {
+                alert('Quantity must be greater than 0');
+                return;
+            }
+            
+            if (quantity > maxQuantity) {
+                alert(`You cannot sell more than ${maxQuantity} shares`);
+                return;
+            }
+            
+            // Confirm before selling
+            if (!confirm(`Are you sure you want to sell ${quantity} shares of ${ticker} at ₹${price} per share?`)) {
+                return;
+            }
+            
+            // Send sell request to server
+            fetch('{{ url_for("portfolio.sell_stock") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    ticker: ticker,
+                    quantity: quantity,
+                    price: price
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.message || 'Failed to sell stock'); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert(data.message || 'Stock sold successfully!');
+                    closeSellModal();
+                    window.location.reload();
+                } else {
+                    throw new Error(data.message || 'Unknown error occurred');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert(error.message || 'An error occurred while selling the stock');
+            });
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('sellModal');
+            if (event.target == modal) {
+                closeSellModal();
+            }
+        }
+    </script>
+    <div id="addFundsModal" class="modal">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h2>Add Funds</h2>
+              <span class="close">&times;</span>
+          </div>
+          <div class="modal-body">
+              <div class="form-group">
+                  <label for="amount">Amount (₹)</label>
+                  <input type="number" id="amount" min="1" step="0.01" placeholder="Enter amount">
+              </div>
+          </div>
+          <div class="modal-footer">
+              <button class="btn btn-secondary close-modal">Cancel</button>
+              <button id="confirmAddFunds" class="btn btn-primary">Add Funds</button>
+          </div>
+      </div>
+  </div>
 </body>
 </html>
